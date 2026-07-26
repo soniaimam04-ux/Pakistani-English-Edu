@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/globalprep/"
+title = "GlobalPrep AI"
+version = "1.0.0"
+id = "artifacts/globalprep-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/globalprep/" ]
+localPort = 21006
+
+[services.development]
+run = "pnpm --filter @workspace/globalprep-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/globalprep-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/globalprep-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21006"
+BASE_PATH = "/globalprep/"

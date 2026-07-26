@@ -10,6 +10,18 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: essay
+    description: Essay grading operations
+  - name: scholarships
+    description: Scholarship matching operations
+  - name: questions
+    description: Practice question generation
+  - name: vocabulary
+    description: Vocabulary builder operations
+  - name: progress
+    description: Progress tracking operations
+  - name: gemini
+    description: Gemini AI chat and image operations
 paths:
   /healthz:
     get:
@@ -24,6 +36,290 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /essay/grade:
+    post:
+      operationId: gradeEssay
+      tags: [essay]
+      summary: Grade an essay using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayGradeRequest"
+      responses:
+        "200":
+          description: Essay grading result with band scores and feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayGradeResult"
+
+  /scholarships/match:
+    post:
+      operationId: matchScholarships
+      tags: [scholarships]
+      summary: Match scholarships to a student profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScholarshipProfile"
+      responses:
+        "200":
+          description: List of matched scholarships with eligibility reasoning
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScholarshipsResult"
+
+  /questions/generate:
+    post:
+      operationId: generateQuestions
+      tags: [questions]
+      summary: Generate practice questions using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuestionGenerateRequest"
+      responses:
+        "200":
+          description: Generated practice questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionsResult"
+
+  /vocabulary/daily:
+    get:
+      operationId: getDailyVocabulary
+      tags: [vocabulary]
+      summary: Get the daily vocabulary word set
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Daily vocabulary words with definitions and examples
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VocabularyDailyResult"
+
+  /vocabulary/quiz-check:
+    post:
+      operationId: checkVocabularyQuiz
+      tags: [vocabulary]
+      summary: Check vocabulary quiz answers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizCheckRequest"
+      responses:
+        "200":
+          description: Quiz results with score and per-word feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizCheckResult"
+
+  /progress/essay-result:
+    post:
+      operationId: saveEssayResult
+      tags: [progress]
+      summary: Save an essay grading result for progress tracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayResultInput"
+      responses:
+        "201":
+          description: Saved essay result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayResult"
+
+  /progress/quiz-result:
+    post:
+      operationId: saveQuizResult
+      tags: [progress]
+      summary: Save a quiz result for progress tracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizResultInput"
+      responses:
+        "201":
+          description: Saved quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  /progress/summary:
+    get:
+      operationId: getProgressSummary
+      tags: [progress]
+      summary: Get aggregated progress summary for the dashboard
+      responses:
+        "200":
+          description: Progress summary with essay and quiz history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+
+  /gemini/conversations:
+    get:
+      operationId: listGeminiConversations
+      tags: [gemini]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiConversation"
+    post:
+      operationId: createGeminiConversation
+      tags: [gemini]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversation"
+
+  /gemini/conversations/{id}:
+    get:
+      operationId: getGeminiConversation
+      tags: [gemini]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+    delete:
+      operationId: deleteGeminiConversation
+      tags: [gemini]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+
+  /gemini/conversations/{id}/messages:
+    get:
+      operationId: listGeminiMessages
+      tags: [gemini]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiMessage"
+    post:
+      operationId: sendGeminiMessage
+      tags: [gemini]
+      summary: Send a message and receive an AI response (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+
+  /gemini/generate-image:
+    post:
+      operationId: generateGeminiImage
+      tags: [gemini]
+      summary: Generate an image from a text prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiImageInput"
+      responses:
+        "200":
+          description: Generated image data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiImageOutput"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +330,409 @@ components:
       required:
         - status
 
+    # Essay schemas
+    EssayGradeRequest:
+      type: object
+      required: [essay_text, exam_type]
+      properties:
+        essay_text:
+          type: string
+          minLength: 1
+        exam_type:
+          type: string
+          enum: [IELTS, TOEFL]
+
+    EssayGradeResult:
+      type: object
+      required: [overall_band, task_response, coherence, lexical, grammar, strengths, corrections, tip]
+      properties:
+        overall_band:
+          type: number
+        task_response:
+          type: number
+        coherence:
+          type: number
+        lexical:
+          type: number
+        grammar:
+          type: number
+        strengths:
+          type: array
+          items:
+            type: string
+        corrections:
+          type: array
+          items:
+            type: string
+        tip:
+          type: string
+
+    # Scholarship schemas
+    ScholarshipProfile:
+      type: object
+      required: [field_of_study, gpa, preferred_country, financial_need]
+      properties:
+        field_of_study:
+          type: string
+        gpa:
+          type: number
+        ielts_score:
+          type: ["number", "null"]
+        toefl_score:
+          type: ["integer", "null"]
+        preferred_country:
+          type: string
+        financial_need:
+          type: boolean
+
+    ScholarshipMatch:
+      type: object
+      required: [name, country, amount, deadline, eligibility_match, reasoning]
+      properties:
+        name:
+          type: string
+        country:
+          type: string
+        amount:
+          type: string
+        deadline:
+          type: string
+        eligibility_match:
+          type: string
+          enum: [high, medium, low]
+        reasoning:
+          type: string
+
+    ScholarshipsResult:
+      type: object
+      required: [scholarships]
+      properties:
+        scholarships:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScholarshipMatch"
+
+    # Question schemas
+    QuestionGenerateRequest:
+      type: object
+      required: [exam_type, difficulty, question_type]
+      properties:
+        exam_type:
+          type: string
+          enum: [IELTS, TOEFL]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        question_type:
+          type: string
+          enum: [vocabulary, grammar, reading]
+
+    PracticeQuestion:
+      type: object
+      required: [question, options, correct_answer, explanation]
+      properties:
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correct_answer:
+          type: string
+        explanation:
+          type: string
+
+    QuestionsResult:
+      type: object
+      required: [questions]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeQuestion"
+
+    # Vocabulary schemas
+    VocabularyWord:
+      type: object
+      required: [word, definition, example, part_of_speech, difficulty]
+      properties:
+        word:
+          type: string
+        definition:
+          type: string
+        example:
+          type: string
+        part_of_speech:
+          type: string
+        difficulty:
+          type: string
+
+    VocabularyDailyResult:
+      type: object
+      required: [words, date]
+      properties:
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabularyWord"
+        date:
+          type: string
+
+    QuizAnswer:
+      type: object
+      required: [word, selected_definition]
+      properties:
+        word:
+          type: string
+        selected_definition:
+          type: string
+
+    QuizAnswerResult:
+      type: object
+      required: [word, correct, correct_definition]
+      properties:
+        word:
+          type: string
+        correct:
+          type: boolean
+        correct_definition:
+          type: string
+
+    QuizCheckRequest:
+      type: object
+      required: [answers, words]
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizAnswer"
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabularyWord"
+
+    QuizCheckResult:
+      type: object
+      required: [score, total, results]
+      properties:
+        score:
+          type: integer
+        total:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizAnswerResult"
+
+    # Progress schemas
+    EssayResultInput:
+      type: object
+      required: [exam_type, overall_band, task_response_band, coherence_band, lexical_band, grammar_band]
+      properties:
+        exam_type:
+          type: string
+          enum: [IELTS, TOEFL]
+        overall_band:
+          type: number
+        task_response_band:
+          type: number
+        coherence_band:
+          type: number
+        lexical_band:
+          type: number
+        grammar_band:
+          type: number
+
+    EssayResult:
+      type: object
+      required: [id, exam_type, overall_band, task_response_band, coherence_band, lexical_band, grammar_band, created_at]
+      properties:
+        id:
+          type: integer
+        exam_type:
+          type: string
+        overall_band:
+          type: number
+        task_response_band:
+          type: number
+        coherence_band:
+          type: number
+        lexical_band:
+          type: number
+        grammar_band:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+
+    QuizResultInput:
+      type: object
+      required: [exam_type, difficulty, question_type, score, total_questions]
+      properties:
+        exam_type:
+          type: string
+          enum: [IELTS, TOEFL]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        question_type:
+          type: string
+          enum: [vocabulary, grammar, reading]
+        score:
+          type: integer
+        total_questions:
+          type: integer
+
+    QuizResult:
+      type: object
+      required: [id, exam_type, difficulty, question_type, score, total_questions, created_at]
+      properties:
+        id:
+          type: integer
+        exam_type:
+          type: string
+        difficulty:
+          type: string
+        question_type:
+          type: string
+        score:
+          type: integer
+        total_questions:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    BandDataPoint:
+      type: object
+      required: [date, band]
+      properties:
+        date:
+          type: string
+        band:
+          type: number
+
+    QuizDataPoint:
+      type: object
+      required: [date, score, total]
+      properties:
+        date:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+
+    ProgressSummary:
+      type: object
+      required: [essay_count, avg_band, recent_essays, quiz_count, avg_quiz_score, recent_quizzes]
+      properties:
+        essay_count:
+          type: integer
+        avg_band:
+          type: number
+        recent_essays:
+          type: array
+          items:
+            $ref: "#/components/schemas/BandDataPoint"
+        quiz_count:
+          type: integer
+        avg_quiz_score:
+          type: number
+        recent_quizzes:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizDataPoint"
+
+    # Gemini schemas
+    GeminiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    GeminiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    GeminiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    GeminiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    GeminiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeminiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    GeminiImageInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+      required:
+        - prompt
+    GeminiImageOutput:
+      type: object
+      properties:
+        b64_json:
+          type: string
+        mimeType:
+          type: string
+      required:
+        - b64_json
+        - mimeType
+    GeminiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
